@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f6f8f7;
+        --card: #ffffff;
+        --text: #1c2421;
+        --muted: #5d6b66;
+        --line: #dce5e0;
+        --accent: #2e6b5a;
+        --good: #2f855a;
+        --moderate: #b7791f;
+        --poor: #c05621;
+        --unhealthy: #c53030;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #121816;
+          --card: #1b2320;
+          --text: #eef3f1;
+          --muted: #a7b4ae;
+          --line: #31403a;
+          --accent: #5dba9c;
+        }
+      }
+      * { box-sizing: border-box; }
+      html, body {
+        margin: 0;
+        padding: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+      .wrap { padding: 12px; }
+      .head {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 8px;
+        margin-bottom: 10px;
+      }
+      .title { font-weight: 700; font-size: 0.95rem; }
+      .badge {
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+      }
+      .metric {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 8px 10px;
+      }
+      .metric .label { color: var(--muted); font-size: 0.72rem; }
+      .metric .value { font-size: 1.15rem; font-weight: 700; margin-top: 2px; }
+      .spark {
+        margin-top: 8px;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 8px 10px 6px;
+      }
+      canvas { width: 100%; height: 64px; display: block; }
+      .empty { color: var(--muted); padding: 18px 4px; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="head">
+        <div class="title" id="name">AirQuality Station</div>
+        <div class="badge" id="aq">—</div>
+      </div>
+      <div id="content" class="empty">Loading…</div>
+    </div>
+    <script>
+      const LABELS = {
+        temperature: 'Temperature',
+        humidity: 'Humidity',
+        pm25: 'PM2.5',
+        voc: 'VOC Index',
+        nox: 'NOx Index',
+      };
+
+      function fmt(value, digits, unit) {
+        if (value === null || value === undefined || Number.isNaN(Number(value))) return '—';
+        return Number(value).toFixed(digits) + (unit ? ' ' + unit : '');
+      }
+
+      function colorFor(status) {
+        return getComputedStyle(document.documentElement).getPropertyValue('--' + (status || 'accent')).trim() || '#2e6b5a';
+      }
+
+      function drawSparkline(canvas, samples) {
+        const ctx = canvas.getContext('2d');
+        const dpr = window.devicePixelRatio || 1;
+        const width = canvas.clientWidth;
+        const height = canvas.clientHeight;
+        canvas.width = width * dpr;
+        canvas.height = height * dpr;
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, width, height);
+        const values = (samples || []).map((s) => s.pm25).filter((v) => v !== null && v !== undefined);
+        if (values.length < 2) {
+          ctx.fillStyle = getComputedStyle(document.body).color;
+          ctx.globalAlpha = 0.5;
+          ctx.font = '12px sans-serif';
+          ctx.fillText('24h trend unavailable', 0, 20);
+          ctx.globalAlpha = 1;
+          return;
+        }
+        const min = Math.min.apply(null, values);
+        const max = Math.max.apply(null, values);
+        const span = Math.max(max - min, 1);
+        ctx.beginPath();
+        values.forEach((value, index) => {
+          const x = (index / (values.length - 1)) * (width - 2) + 1;
+          const y = height - 4 - ((value - min) / span) * (height - 10);
+          if (index === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        });
+        ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+
+      function render(data) {
+        const content = document.getElementById('content');
+        if (!data || data.ok === false) {
+          content.className = 'empty';
+          content.textContent = data && data.error === 'no_device'
+            ? 'Add an AirQuality Station to Homey first.'
+            : 'Station unavailable.';
+          return;
+        }
+        document.getElementById('name').textContent = data.name || 'AirQuality Station';
+        const aq = document.getElementById('aq');
+        aq.textContent = data.airQuality || '—';
+        aq.style.color = colorFor(data.airQuality);
+        const s = data.status || {};
+        content.className = '';
+        content.innerHTML = [
+          '<div class="grid">',
+          metric(LABELS.temperature, fmt(s.temperature, 1, '°C')),
+          metric(LABELS.humidity, fmt(s.humidity, 0, '%')),
+          metric(LABELS.pm25, fmt(s.pm25, 1, 'µg/m³')),
+          metric(LABELS.voc, fmt(s.voc, 0, '')),
+          metric(LABELS.nox, fmt(s.nox, 0, '')),
+          '</div>',
+          '<div class="spark"><div class="label" style="color:var(--muted);font-size:0.72rem;margin-bottom:4px;">PM2.5 · 24h</div><canvas id="spark"></canvas></div>',
+        ].join('');
+        drawSparkline(document.getElementById('spark'), data.history || []);
+      }
+
+      function metric(label, value) {
+        return '<div class="metric"><div class="label">' + label + '</div><div class="value">' + value + '</div></div>';
+      }
+
+      async function refresh(Homey) {
+        try {
+          const ids = Homey.getDeviceIds ? Homey.getDeviceIds() : [];
+          const query = ids && ids[0] ? { deviceId: ids[0] } : {};
+          const data = await Homey.api('GET', '/', query);
+          render(data);
+        } catch (err) {
+          render({ ok: false });
+        }
+      }
+
+      function onHomeyReady(Homey) {
+        Homey.ready();
+        refresh(Homey);
+        setInterval(() => refresh(Homey), 30000);
+      }
+    </script>
+  </body>
+</html>

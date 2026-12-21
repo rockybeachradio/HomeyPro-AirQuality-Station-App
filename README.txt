@@ -1,0 +1,1 @@
+The AirQuality Station brings indoor climate and particle readings from a local ESP32-C6 sensor into Homey Pro. Temperature, humidity, particulate matter, VOC Index and NOx Index stay on your own network, update the device tile, and build long-term Insights history so you can ventilate, purify or simply check the room before you settle in.

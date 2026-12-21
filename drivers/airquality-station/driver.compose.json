@@ -1,0 +1,40 @@
+{
+  "name": {
+    "en": "AirQuality Station",
+    "de": "AirQuality Station"
+  },
+  "class": "sensor",
+  "platforms": ["local"],
+  "connectivity": ["lan"],
+  "images": {
+    "small": "/drivers/airquality-station/assets/images/small.png",
+    "large": "/drivers/airquality-station/assets/images/large.png",
+    "xlarge": "/drivers/airquality-station/assets/images/xlarge.png"
+  },
+  "capabilities": [
+    "measure_temperature",
+    "measure_humidity",
+    "measure_pm25",
+    "measure_pm10",
+    "measure_pm1",
+    "measure_pm4",
+    "measure_voc_index",
+    "measure_nox_index",
+    "measure_rssi"
+  ],
+  "capabilitiesOptions": {
+    "measure_temperature": { "insights": true },
+    "measure_humidity": { "insights": true },
+    "measure_pm25": { "insights": true },
+    "measure_pm10": { "insights": true }
+  },
+  "pair": [
+    {
+      "id": "add_device"
+    },
+    {
+      "id": "add_devices",
+      "template": "add_devices"
+    }
+  ]
+}

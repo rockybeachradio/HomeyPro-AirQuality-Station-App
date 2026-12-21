@@ -1,0 +1,15 @@
+{
+  "pair": {
+    "errors": {
+      "host_required": "Enter an IP address or hostname."
+    }
+  },
+  "settings": {
+    "host_invalid": "Enter a valid host or IP address.",
+    "poll_invalid": "Polling interval must be between 10 and 3600 seconds.",
+    "offset_invalid": "Temperature offset must be between -10 and 10 °C."
+  },
+  "device": {
+    "unavailable": "AirQuality Station is unreachable."
+  }
+}

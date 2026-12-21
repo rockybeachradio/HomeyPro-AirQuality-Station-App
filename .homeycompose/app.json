@@ -1,0 +1,37 @@
+{
+  "id": "net.menrath.airquality-station",
+  "version": "1.0.0",
+  "compatibility": ">=12.3.0",
+  "runtime": "nodejs",
+  "sdk": 3,
+  "platforms": ["local"],
+  "brandColor": "#2E6B5A",
+  "name": {
+    "en": "AirQuality Station",
+    "de": "AirQuality Station"
+  },
+  "description": {
+    "en": "See indoor air quality at a glance",
+    "de": "Raumluftqualität auf einen Blick"
+  },
+  "category": "climate",
+  "tags": {
+    "en": ["air quality", "PM2.5", "VOC", "NOx", "SEN55", "climate"],
+    "de": ["Luftqualität", "PM2.5", "VOC", "NOx", "SEN55", "Klima"]
+  },
+  "images": {
+    "small": "/assets/images/small.png",
+    "large": "/assets/images/large.png",
+    "xlarge": "/assets/images/xlarge.png"
+  },
+  "author": {
+    "name": "AirQuality Station",
+    "email": "a.menrath@gmx.de"
+  },
+  "source": "https://github.com/rockybeachradio/Homey-AirQuality-Station",
+  "bugs": {
+    "url": "https://github.com/rockybeachradio/Homey-AirQuality-Station/issues"
+  },
+  "support": "https://github.com/rockybeachradio/Homey-AirQuality-Station/issues",
+  "homepage": "https://github.com/rockybeachradio/AirQuality-Station"
+}

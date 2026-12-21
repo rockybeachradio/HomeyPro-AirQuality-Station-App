@@ -1,0 +1,12 @@
+{
+  "type": "number",
+  "title": { "en": "PM4.0", "de": "PM4.0" },
+  "units": { "en": "µg/m³", "de": "µg/m³" },
+  "decimals": 1,
+  "min": 0,
+  "getable": true,
+  "setable": false,
+  "insights": true,
+  "uiComponent": "sensor",
+  "icon": "/assets/capabilities/measure_pm4.svg"
+}

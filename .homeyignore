@@ -1,0 +1,5 @@
+/scripts/
+/test/
+/.git/
+/node_modules/
+README.md

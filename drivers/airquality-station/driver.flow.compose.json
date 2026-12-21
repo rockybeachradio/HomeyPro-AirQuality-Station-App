@@ -1,0 +1,83 @@
+{
+  "triggers": [
+    {
+      "id": "measure_voc_index_changed",
+      "title": {
+        "en": "VOC Index changed",
+        "de": "VOC-Index hat sich geändert"
+      },
+      "tokens": [
+        {
+          "name": "measure_voc_index",
+          "type": "number",
+          "title": { "en": "VOC Index", "de": "VOC-Index" },
+          "example": 102
+        }
+      ]
+    },
+    {
+      "id": "pm25_threshold",
+      "title": {
+        "en": "PM2.5 rises above threshold",
+        "de": "PM2.5 steigt über Schwellwert"
+      },
+      "titleFormatted": {
+        "en": "PM2.5 rises above [[threshold]] µg/m³",
+        "de": "PM2.5 steigt über [[threshold]] µg/m³"
+      },
+      "args": [
+        {
+          "name": "threshold",
+          "type": "number",
+          "title": { "en": "Threshold", "de": "Schwellwert" },
+          "placeholder": { "en": "15", "de": "15" },
+          "min": 0,
+          "max": 500,
+          "step": 0.1
+        }
+      ],
+      "tokens": [
+        {
+          "name": "pm25",
+          "type": "number",
+          "title": { "en": "PM2.5", "de": "PM2.5" },
+          "example": 18.4
+        }
+      ]
+    },
+    {
+      "id": "air_quality_status_changed",
+      "title": {
+        "en": "Air quality status changed",
+        "de": "Luftqualitätsstatus hat sich geändert"
+      },
+      "tokens": [
+        {
+          "name": "status",
+          "type": "string",
+          "title": { "en": "Status", "de": "Status" },
+          "example": "moderate"
+        },
+        {
+          "name": "previous",
+          "type": "string",
+          "title": { "en": "Previous status", "de": "Vorheriger Status" },
+          "example": "good"
+        }
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "id": "refresh_epaper",
+      "title": {
+        "en": "Refresh E-Paper display",
+        "de": "E-Paper-Display aktualisieren"
+      },
+      "hint": {
+        "en": "Asks the station to redraw the e-paper dashboard immediately.",
+        "de": "Fordert die Station auf, das E-Paper-Dashboard sofort neu zu zeichnen."
+      }
+    }
+  ]
+}
