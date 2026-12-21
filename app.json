@@ -1,0 +1,421 @@
+{
+  "_comment": "This file is generated. Please edit .homeycompose/app.json instead.",
+  "id": "net.menrath.airquality-station",
+  "version": "1.0.0",
+  "compatibility": ">=12.3.0",
+  "runtime": "nodejs",
+  "sdk": 3,
+  "platforms": [
+    "local"
+  ],
+  "brandColor": "#2E6B5A",
+  "name": {
+    "en": "AirQuality Station",
+    "de": "AirQuality Station"
+  },
+  "description": {
+    "en": "See indoor air quality at a glance",
+    "de": "Raumluftqualität auf einen Blick"
+  },
+  "category": "climate",
+  "tags": {
+    "en": [
+      "air quality",
+      "PM2.5",
+      "VOC",
+      "NOx",
+      "SEN55",
+      "climate"
+    ],
+    "de": [
+      "Luftqualität",
+      "PM2.5",
+      "VOC",
+      "NOx",
+      "SEN55",
+      "Klima"
+    ]
+  },
+  "images": {
+    "small": "/assets/images/small.png",
+    "large": "/assets/images/large.png",
+    "xlarge": "/assets/images/xlarge.png"
+  },
+  "author": {
+    "name": "AirQuality Station",
+    "email": "a.menrath@gmx.de"
+  },
+  "source": "https://github.com/rockybeachradio/Homey-AirQuality-Station",
+  "bugs": {
+    "url": "https://github.com/rockybeachradio/Homey-AirQuality-Station/issues"
+  },
+  "support": "https://github.com/rockybeachradio/Homey-AirQuality-Station/issues",
+  "homepage": "https://github.com/rockybeachradio/AirQuality-Station",
+  "flow": {
+    "triggers": [
+      {
+        "id": "measure_voc_index_changed",
+        "title": {
+          "en": "VOC Index changed",
+          "de": "VOC-Index hat sich geändert"
+        },
+        "tokens": [
+          {
+            "name": "measure_voc_index",
+            "type": "number",
+            "title": {
+              "en": "VOC Index",
+              "de": "VOC-Index"
+            },
+            "example": 102
+          }
+        ],
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=airquality-station"
+          }
+        ]
+      },
+      {
+        "id": "pm25_threshold",
+        "title": {
+          "en": "PM2.5 rises above threshold",
+          "de": "PM2.5 steigt über Schwellwert"
+        },
+        "titleFormatted": {
+          "en": "PM2.5 rises above [[threshold]] µg/m³",
+          "de": "PM2.5 steigt über [[threshold]] µg/m³"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=airquality-station"
+          },
+          {
+            "name": "threshold",
+            "type": "number",
+            "title": {
+              "en": "Threshold",
+              "de": "Schwellwert"
+            },
+            "placeholder": {
+              "en": "15",
+              "de": "15"
+            },
+            "min": 0,
+            "max": 500,
+            "step": 0.1
+          }
+        ],
+        "tokens": [
+          {
+            "name": "pm25",
+            "type": "number",
+            "title": {
+              "en": "PM2.5",
+              "de": "PM2.5"
+            },
+            "example": 18.4
+          }
+        ]
+      },
+      {
+        "id": "air_quality_status_changed",
+        "title": {
+          "en": "Air quality status changed",
+          "de": "Luftqualitätsstatus hat sich geändert"
+        },
+        "tokens": [
+          {
+            "name": "status",
+            "type": "string",
+            "title": {
+              "en": "Status",
+              "de": "Status"
+            },
+            "example": "moderate"
+          },
+          {
+            "name": "previous",
+            "type": "string",
+            "title": {
+              "en": "Previous status",
+              "de": "Vorheriger Status"
+            },
+            "example": "good"
+          }
+        ],
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=airquality-station"
+          }
+        ]
+      }
+    ],
+    "actions": [
+      {
+        "id": "refresh_epaper",
+        "title": {
+          "en": "Refresh E-Paper display",
+          "de": "E-Paper-Display aktualisieren"
+        },
+        "hint": {
+          "en": "Asks the station to redraw the e-paper dashboard immediately.",
+          "de": "Fordert die Station auf, das E-Paper-Dashboard sofort neu zu zeichnen."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=airquality-station"
+          }
+        ]
+      }
+    ]
+  },
+  "drivers": [
+    {
+      "name": {
+        "en": "AirQuality Station",
+        "de": "AirQuality Station"
+      },
+      "class": "sensor",
+      "platforms": [
+        "local"
+      ],
+      "connectivity": [
+        "lan"
+      ],
+      "images": {
+        "small": "/drivers/airquality-station/assets/images/small.png",
+        "large": "/drivers/airquality-station/assets/images/large.png",
+        "xlarge": "/drivers/airquality-station/assets/images/xlarge.png"
+      },
+      "capabilities": [
+        "measure_temperature",
+        "measure_humidity",
+        "measure_pm25",
+        "measure_pm10",
+        "measure_pm1",
+        "measure_pm4",
+        "measure_voc_index",
+        "measure_nox_index",
+        "measure_rssi"
+      ],
+      "capabilitiesOptions": {
+        "measure_temperature": {
+          "insights": true
+        },
+        "measure_humidity": {
+          "insights": true
+        },
+        "measure_pm25": {
+          "insights": true
+        },
+        "measure_pm10": {
+          "insights": true
+        }
+      },
+      "pair": [
+        {
+          "id": "add_device"
+        },
+        {
+          "id": "add_devices",
+          "template": "add_devices"
+        }
+      ],
+      "id": "airquality-station",
+      "settings": [
+        {
+          "id": "host",
+          "type": "text",
+          "label": {
+            "en": "Host or IP address",
+            "de": "Host oder IP-Adresse"
+          },
+          "value": "airquality-station.local",
+          "hint": {
+            "en": "Hostname or LAN IP of the station, for example airquality-station.local.",
+            "de": "Hostname oder LAN-IP der Station, zum Beispiel airquality-station.local."
+          }
+        },
+        {
+          "id": "poll_interval",
+          "type": "number",
+          "label": {
+            "en": "Polling interval",
+            "de": "Abfrageintervall"
+          },
+          "value": 60,
+          "min": 10,
+          "max": 3600,
+          "step": 1,
+          "units": {
+            "en": "seconds",
+            "de": "Sekunden"
+          },
+          "hint": {
+            "en": "How often Homey reads GET /api/status. Minimum 10 seconds.",
+            "de": "Wie oft Homey GET /api/status liest. Mindestens 10 Sekunden."
+          }
+        },
+        {
+          "id": "temp_offset",
+          "type": "number",
+          "label": {
+            "en": "Temperature offset",
+            "de": "Temperatur-Offset"
+          },
+          "value": 0,
+          "min": -10,
+          "max": 10,
+          "step": 0.1,
+          "units": {
+            "en": "°C",
+            "de": "°C"
+          },
+          "hint": {
+            "en": "Software offset written to the station with POST /api/settings.",
+            "de": "Software-Offset, der per POST /api/settings an die Station gesendet wird."
+          }
+        }
+      ]
+    }
+  ],
+  "widgets": {
+    "airquality-overview": {
+      "name": {
+        "en": "Air quality overview",
+        "de": "Luftqualität Übersicht"
+      },
+      "devices": {
+        "type": "app",
+        "singular": true,
+        "filter": {
+          "capabilities": "measure_pm25"
+        }
+      },
+      "height": 280,
+      "transparent": false,
+      "api": {
+        "getOverview": {
+          "method": "GET",
+          "path": "/"
+        }
+      },
+      "id": "airquality-overview",
+      "settings": []
+    }
+  },
+  "capabilities": {
+    "measure_nox_index": {
+      "type": "number",
+      "title": {
+        "en": "NOx Index",
+        "de": "NOx-Index"
+      },
+      "units": {
+        "en": "idx",
+        "de": "idx"
+      },
+      "decimals": 0,
+      "min": 0,
+      "max": 500,
+      "getable": true,
+      "setable": false,
+      "insights": true,
+      "uiComponent": "sensor",
+      "icon": "/assets/capabilities/measure_nox_index.svg"
+    },
+    "measure_pm1": {
+      "type": "number",
+      "title": {
+        "en": "PM1.0",
+        "de": "PM1.0"
+      },
+      "units": {
+        "en": "µg/m³",
+        "de": "µg/m³"
+      },
+      "decimals": 1,
+      "min": 0,
+      "getable": true,
+      "setable": false,
+      "insights": true,
+      "uiComponent": "sensor",
+      "icon": "/assets/capabilities/measure_pm1.svg"
+    },
+    "measure_pm4": {
+      "type": "number",
+      "title": {
+        "en": "PM4.0",
+        "de": "PM4.0"
+      },
+      "units": {
+        "en": "µg/m³",
+        "de": "µg/m³"
+      },
+      "decimals": 1,
+      "min": 0,
+      "getable": true,
+      "setable": false,
+      "insights": true,
+      "uiComponent": "sensor",
+      "icon": "/assets/capabilities/measure_pm4.svg"
+    },
+    "measure_rssi": {
+      "type": "number",
+      "title": {
+        "en": "Wi-Fi signal",
+        "de": "WLAN-Signal"
+      },
+      "units": {
+        "en": "dBm",
+        "de": "dBm"
+      },
+      "decimals": 0,
+      "min": -127,
+      "max": 0,
+      "getable": true,
+      "setable": false,
+      "insights": true,
+      "uiComponent": "sensor",
+      "icon": "/assets/capabilities/measure_rssi.svg"
+    },
+    "measure_voc_index": {
+      "type": "number",
+      "title": {
+        "en": "VOC Index",
+        "de": "VOC-Index"
+      },
+      "units": {
+        "en": "idx",
+        "de": "idx"
+      },
+      "decimals": 0,
+      "min": 0,
+      "max": 500,
+      "getable": true,
+      "setable": false,
+      "insights": true,
+      "uiComponent": "sensor",
+      "icon": "/assets/capabilities/measure_voc_index.svg"
+    }
+  },
+  "discovery": {
+    "airquality-http": {
+      "type": "mdns-sd",
+      "mdns-sd": {
+        "name": "http",
+        "protocol": "tcp"
+      },
+      "id": "{{host}}"
+    }
+  }
+}

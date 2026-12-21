@@ -1,0 +1,21 @@
+{
+  "name": {
+    "en": "Air quality overview",
+    "de": "Luftqualität Übersicht"
+  },
+  "devices": {
+    "type": "app",
+    "singular": true,
+    "filter": {
+      "capabilities": "measure_pm25"
+    }
+  },
+  "height": 280,
+  "transparent": false,
+  "api": {
+    "getOverview": {
+      "method": "GET",
+      "path": "/"
+    }
+  }
+}

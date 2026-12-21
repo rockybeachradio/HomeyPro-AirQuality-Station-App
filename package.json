@@ -1,0 +1,15 @@
+{
+  "name": "net.menrath.airquality-station",
+  "version": "1.0.0",
+  "description": "Homey Pro app for the AirQuality Station (ESP32-C6 + Sensirion SEN55)",
+  "main": "app.js",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "check": "node --check app.js && node --check lib/normalize.js && node --check lib/station-api.js && node --check drivers/airquality-station/driver.js && node --check drivers/airquality-station/device.js && node --check widgets/airquality-overview/api.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT",
+  "private": true
+}

@@ -1,0 +1,55 @@
+[
+  {
+    "id": "host",
+    "type": "text",
+    "label": {
+      "en": "Host or IP address",
+      "de": "Host oder IP-Adresse"
+    },
+    "value": "airquality-station.local",
+    "hint": {
+      "en": "Hostname or LAN IP of the station, for example airquality-station.local.",
+      "de": "Hostname oder LAN-IP der Station, zum Beispiel airquality-station.local."
+    }
+  },
+  {
+    "id": "poll_interval",
+    "type": "number",
+    "label": {
+      "en": "Polling interval",
+      "de": "Abfrageintervall"
+    },
+    "value": 60,
+    "min": 10,
+    "max": 3600,
+    "step": 1,
+    "units": {
+      "en": "seconds",
+      "de": "Sekunden"
+    },
+    "hint": {
+      "en": "How often Homey reads GET /api/status. Minimum 10 seconds.",
+      "de": "Wie oft Homey GET /api/status liest. Mindestens 10 Sekunden."
+    }
+  },
+  {
+    "id": "temp_offset",
+    "type": "number",
+    "label": {
+      "en": "Temperature offset",
+      "de": "Temperatur-Offset"
+    },
+    "value": 0,
+    "min": -10,
+    "max": 10,
+    "step": 0.1,
+    "units": {
+      "en": "°C",
+      "de": "°C"
+    },
+    "hint": {
+      "en": "Software offset written to the station with POST /api/settings.",
+      "de": "Software-Offset, der per POST /api/settings an die Station gesendet wird."
+    }
+  }
+]

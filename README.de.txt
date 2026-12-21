@@ -1,0 +1,1 @@
+Die AirQuality Station holt Raumklima- und Feinstaubwerte eines lokalen ESP32-C6-Sensors nach Homey Pro. Temperatur, Luftfeuchtigkeit, Feinstaub, VOC-Index und NOx-Index bleiben im eigenen Netz, aktualisieren die Gerätekachel und erzeugen einen langfristigen Insights-Verlauf, damit Sie lüften, filtern oder den Raum einfach prüfen können.

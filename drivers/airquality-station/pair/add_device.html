@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f4f7f5;
+        --card: #ffffff;
+        --text: #1f2933;
+        --muted: #5b6770;
+        --line: #d7e0db;
+        --accent: #2e6b5a;
+        --accent-text: #ffffff;
+        --danger: #9b2c2c;
+        --ok: #276749;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #121816;
+          --card: #1c2421;
+          --text: #edf2f0;
+          --muted: #a8b3ae;
+          --line: #31403a;
+          --accent: #3e8f78;
+        }
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        padding: 16px;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background: var(--bg);
+        color: var(--text);
+      }
+      h1 { font-size: 1.15rem; margin: 0 0 8px; }
+      p { margin: 0 0 14px; color: var(--muted); line-height: 1.4; }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 14px;
+        margin-bottom: 12px;
+      }
+      label { display: block; font-size: 0.85rem; margin-bottom: 6px; color: var(--muted); }
+      input {
+        width: 100%;
+        padding: 10px 12px;
+        border-radius: 10px;
+        border: 1px solid var(--line);
+        background: transparent;
+        color: var(--text);
+        font-size: 1rem;
+      }
+      button {
+        width: 100%;
+        margin-top: 10px;
+        border: 0;
+        border-radius: 10px;
+        padding: 11px 12px;
+        font-weight: 650;
+        font-size: 0.95rem;
+        background: var(--accent);
+        color: var(--accent-text);
+      }
+      button.secondary {
+        background: transparent;
+        color: var(--accent);
+        border: 1px solid var(--accent);
+      }
+      button:disabled { opacity: 0.55; }
+      .device {
+        width: 100%;
+        text-align: left;
+        background: transparent;
+        color: var(--text);
+        border: 1px solid var(--line);
+        margin-top: 8px;
+      }
+      .status { min-height: 1.2em; margin-top: 10px; font-size: 0.9rem; }
+      .status.error { color: var(--danger); }
+      .status.ok { color: var(--ok); }
+      .muted { color: var(--muted); font-size: 0.85rem; }
+    </style>
+  </head>
+  <body>
+    <h1>AirQuality Station</h1>
+    <p>Homey searches the local network for <span class="muted">airquality-station.local</span> and other matching stations. You can also enter an IP address or hostname.</p>
+
+    <div class="card">
+      <strong>Discovered stations</strong>
+      <div id="discovered" class="muted" style="margin-top:8px;">Searching…</div>
+      <button class="secondary" id="rescan" type="button">Search again</button>
+    </div>
+
+    <div class="card">
+      <label for="host">IP address or hostname</label>
+      <input id="host" type="text" value="airquality-station.local" autocomplete="off" spellcheck="false" />
+      <button id="test" type="button">Test connection</button>
+      <button id="continue" type="button" disabled>Add this station</button>
+      <div id="status" class="status"></div>
+    </div>
+
+    <script>
+      const discoveredEl = document.getElementById('discovered');
+      const statusEl = document.getElementById('status');
+      const hostEl = document.getElementById('host');
+      const continueBtn = document.getElementById('continue');
+      let testedHost = null;
+
+      function setStatus(text, kind) {
+        statusEl.textContent = text || '';
+        statusEl.className = 'status' + (kind ? ' ' + kind : '');
+      }
+
+      function renderDiscovered(devices) {
+        discoveredEl.innerHTML = '';
+        if (!devices || !devices.length) {
+          discoveredEl.className = 'muted';
+          discoveredEl.textContent = 'No station found yet. Enter the IP address if mDNS is blocked.';
+          return;
+        }
+        discoveredEl.className = '';
+        devices.forEach((device) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'device';
+          const host = (device.settings && device.settings.host) || '';
+          btn.textContent = device.name + (host ? ' · ' + host : '');
+          btn.addEventListener('click', async () => {
+            try {
+              setStatus('Connecting…');
+              await Homey.emit('select_discovered', { host });
+              hostEl.value = host;
+              testedHost = host;
+              continueBtn.disabled = false;
+              setStatus('Station reachable. Continue to add it.', 'ok');
+            } catch (err) {
+              setStatus(err.message || String(err), 'error');
+            }
+          });
+          discoveredEl.appendChild(btn);
+        });
+      }
+
+      async function discover() {
+        discoveredEl.className = 'muted';
+        discoveredEl.textContent = 'Searching…';
+        try {
+          const devices = await Homey.emit('discover');
+          renderDiscovered(devices);
+        } catch (err) {
+          discoveredEl.textContent = err.message || String(err);
+        }
+      }
+
+      document.getElementById('rescan').addEventListener('click', discover);
+
+      document.getElementById('test').addEventListener('click', async () => {
+        const host = hostEl.value.trim();
+        continueBtn.disabled = true;
+        testedHost = null;
+        setStatus('Testing GET /api/status…');
+        try {
+          const result = await Homey.emit('test_connection', { host });
+          testedHost = host;
+          continueBtn.disabled = false;
+          const s = result.status || {};
+          const bits = [];
+          if (s.pm25 != null) bits.push('PM2.5 ' + s.pm25);
+          if (s.temperature != null) bits.push(s.temperature + ' °C');
+          if (s.firmware) bits.push(s.firmware);
+          setStatus('Connected' + (bits.length ? ': ' + bits.join(' · ') : '.'), 'ok');
+        } catch (err) {
+          setStatus(err.message || String(err), 'error');
+        }
+      });
+
+      continueBtn.addEventListener('click', () => {
+        if (!testedHost) return;
+        Homey.nextView();
+      });
+
+      function onHomeyReady(readyHomey) {
+        window.Homey = readyHomey;
+        discover();
+      }
+    </script>
+  </body>
+</html>

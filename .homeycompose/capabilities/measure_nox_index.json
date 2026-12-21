@@ -1,0 +1,13 @@
+{
+  "type": "number",
+  "title": { "en": "NOx Index", "de": "NOx-Index" },
+  "units": { "en": "idx", "de": "idx" },
+  "decimals": 0,
+  "min": 0,
+  "max": 500,
+  "getable": true,
+  "setable": false,
+  "insights": true,
+  "uiComponent": "sensor",
+  "icon": "/assets/capabilities/measure_nox_index.svg"
+}
