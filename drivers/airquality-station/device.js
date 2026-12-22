@@ -2,11 +2,18 @@
 
 const Homey = require('homey');
 const api = require('../../lib/station-api');
-const { classifyAirQuality, normalizeHost } = require('../../lib/normalize');
+const {
+  classifyAirQuality,
+  normalizeHost,
+  triggeredMetrics,
+  metricReading,
+} = require('../../lib/normalize');
 
 const CAPABILITY_MAP = {
   measure_temperature: 'temperature',
   measure_humidity: 'humidity',
+  measure_dew_point: 'dew_point',
+  measure_abs_humidity: 'abs_humidity',
   measure_pm25: 'pm25',
   measure_pm10: 'pm10',
   measure_pm1: 'pm1',
@@ -16,7 +23,8 @@ const CAPABILITY_MAP = {
   measure_rssi: 'rssi',
 };
 
-const ALARM_CAPABILITIES = ['alarm_air_quality', 'alarm_firmware_update'];
+const ALARM_CAPABILITIES = ['alarm_air_quality', 'alarm_air_quality_info', 'alarm_firmware_update'];
+const STATUS_CAPABILITIES = ['overall_air_quality_status'];
 
 class AirQualityStationDevice extends Homey.Device {
   async onInit() {
@@ -26,10 +34,14 @@ class AirQualityStationDevice extends Homey.Device {
     this.lastAirQuality = null;
     this.lastPm25 = null;
     this.lastFirmwareUpdateAvailable = this.getCapabilityValue('alarm_firmware_update') === true;
+    this.lastInfoAlert = this.getCapabilityValue('alarm_air_quality_info') === true;
+    this.lastOverallStatus = this.getCapabilityValue('overall_air_quality_status') || null;
 
     this.pm25Trigger = this.homey.flow.getDeviceTriggerCard('pm25_threshold');
     this.airQualityTrigger = this.homey.flow.getDeviceTriggerCard('air_quality_status_changed');
     this.firmwareUpdateTrigger = this.homey.flow.getDeviceTriggerCard('firmware_update_available');
+    this.infoThresholdTrigger = this.homey.flow.getDeviceTriggerCard('info_threshold_exceeded');
+    this.overallStatusTrigger = this.homey.flow.getDeviceTriggerCard('overall_status_changed');
 
     await this.ensureCapabilities();
     this.startPolling();
@@ -96,7 +108,7 @@ class AirQualityStationDevice extends Homey.Device {
   }
 
   async ensureCapabilities() {
-    const capabilities = [...Object.keys(CAPABILITY_MAP), ...ALARM_CAPABILITIES];
+    const capabilities = [...Object.keys(CAPABILITY_MAP), ...ALARM_CAPABILITIES, ...STATUS_CAPABILITIES];
     for (const capability of capabilities) {
       if (!this.hasCapability(capability)) {
         try {
@@ -111,6 +123,10 @@ class AirQualityStationDevice extends Homey.Device {
       if (this.hasCapability(capability) && this.getCapabilityValue(capability) == null) {
         await this.setCapabilityValue(capability, false).catch((err) => this.error(err));
       }
+    }
+
+    if (this.hasCapability('overall_air_quality_status') && this.getCapabilityValue('overall_air_quality_status') == null) {
+      await this.setCapabilityValue('overall_air_quality_status', 'ok').catch((err) => this.error(err));
     }
   }
 
@@ -178,6 +194,12 @@ class AirQualityStationDevice extends Homey.Device {
     const airQualityAlert = Boolean(status.alerts && status.alerts.any);
     await this.setCapabilityIfChanged('alarm_air_quality', airQualityAlert);
 
+    const infoAlert = Boolean(status.info_alerts && status.info_alerts.any);
+    await this.setCapabilityIfChanged('alarm_air_quality_info', infoAlert);
+
+    const overallStatus = status.overall_status || 'ok';
+    await this.setCapabilityIfChanged('overall_air_quality_status', overallStatus);
+
     const updateAvailable = Boolean(status.ota && status.ota.update_available);
     await this.setCapabilityIfChanged('alarm_firmware_update', updateAvailable);
 
@@ -244,6 +266,32 @@ class AirQualityStationDevice extends Homey.Device {
       await this.firmwareUpdateTrigger.trigger(this, tokens, tokens).catch((err) => this.error(err));
     }
     this.lastFirmwareUpdateAvailable = updateAvailable;
+
+    const infoAlert = Boolean(status.info_alerts && status.info_alerts.any);
+    if (infoAlert && this.lastInfoAlert !== true) {
+      const metrics = triggeredMetrics(status.info_alerts);
+      const metric = metrics.join(',');
+      const value = metrics.length ? metricReading(status, metrics[0]) : null;
+      const tokens = {
+        metric,
+        value: value === null || value === undefined ? 0 : value,
+      };
+      await this.infoThresholdTrigger.trigger(this, tokens, tokens).catch((err) => this.error(err));
+    }
+    this.lastInfoAlert = infoAlert;
+
+    const overallStatus = status.overall_status || 'ok';
+    if (this.lastOverallStatus && this.lastOverallStatus !== overallStatus) {
+      await this.overallStatusTrigger
+        .trigger(this, { status: overallStatus }, { status: overallStatus })
+        .catch((err) => this.error(err));
+    }
+    this.lastOverallStatus = overallStatus;
+  }
+
+  getOverallAirQualityStatus() {
+    if (this.lastStatus && this.lastStatus.overall_status) return this.lastStatus.overall_status;
+    return this.getCapabilityValue('overall_air_quality_status') || 'ok';
   }
 
   async refreshDisplay() {
@@ -287,6 +335,8 @@ class AirQualityStationDevice extends Homey.Device {
         ? {
             temperature: status.temperature,
             humidity: status.humidity,
+            dew_point: status.dew_point,
+            abs_humidity: status.abs_humidity,
             pm25: status.pm25,
             pm10: status.pm10,
             pm1: status.pm1,
@@ -296,6 +346,8 @@ class AirQualityStationDevice extends Homey.Device {
             rssi: status.rssi,
             firmware: status.firmware,
             alerts: status.alerts,
+            info_alerts: status.info_alerts,
+            overall_status: status.overall_status,
             ota: status.ota,
           }
         : {

@@ -1,6 +1,6 @@
 {
   "name": "net.menrath.airquality-station",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Homey Pro app for the AirQuality Station (ESP32-C6 + Sensirion SEN55)",
   "main": "app.js",
   "scripts": {

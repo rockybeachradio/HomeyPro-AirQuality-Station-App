@@ -1,0 +1,14 @@
+{
+  "type": "enum",
+  "title": { "en": "Overall Air Quality Status", "de": "Gesamtluftqualitätsstatus" },
+  "getable": true,
+  "setable": false,
+  "insights": true,
+  "uiComponent": "sensor",
+  "icon": "/assets/capabilities/overall_air_quality_status.svg",
+  "values": [
+    { "id": "ok", "title": { "en": "OK", "de": "OK" } },
+    { "id": "info", "title": { "en": "Info", "de": "Info" } },
+    { "id": "warn", "title": { "en": "Warning", "de": "Warnung" } }
+  ]
+}

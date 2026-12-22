@@ -89,6 +89,50 @@
       }
     },
     {
+      "id": "info_threshold_exceeded",
+      "title": {
+        "en": "Info threshold exceeded",
+        "de": "Info-Schwelle überschritten"
+      },
+      "hint": {
+        "en": "Triggers when any Info threshold is exceeded. Use this for gentle reminders; Warn alerts stay on the existing air-quality alarm cards.",
+        "de": "Wird ausgelöst, wenn eine Info-Schwelle überschritten wird. Geeignet für sanfte Hinweise; Warn-Alarme bleiben auf den bestehenden Luftqualitäts-Alarmkarten."
+      },
+      "tokens": [
+        {
+          "name": "metric",
+          "type": "string",
+          "title": { "en": "Metric", "de": "Messwert" },
+          "example": "pm25"
+        },
+        {
+          "name": "value",
+          "type": "number",
+          "title": { "en": "Value", "de": "Wert" },
+          "example": 16.2
+        }
+      ]
+    },
+    {
+      "id": "overall_status_changed",
+      "title": {
+        "en": "Overall air quality status changed",
+        "de": "Gesamtluftqualitätsstatus hat sich geändert"
+      },
+      "hint": {
+        "en": "Triggers when the overall status changes between OK, Info and Warning.",
+        "de": "Wird ausgelöst, wenn sich der Gesamtstatus zwischen OK, Info und Warnung ändert."
+      },
+      "tokens": [
+        {
+          "name": "status",
+          "type": "string",
+          "title": { "en": "Status", "de": "Status" },
+          "example": "info"
+        }
+      ]
+    },
+    {
       "id": "firmware_update_available",
       "title": {
         "en": "Firmware update became available",
@@ -110,6 +154,31 @@
           "type": "string",
           "title": { "en": "Current version", "de": "Aktuelle Version" },
           "example": "2.0.0"
+        }
+      ]
+    }
+  ],
+  "conditions": [
+    {
+      "id": "overall_air_quality_status_is",
+      "title": {
+        "en": "Overall air quality status is !{{OK|not OK}}",
+        "de": "Gesamtluftqualitätsstatus ist !{{OK|nicht OK}}"
+      },
+      "titleFormatted": {
+        "en": "Overall air quality status !{{is|isn't}} [[status]]",
+        "de": "Gesamtluftqualitätsstatus !{{ist|ist nicht}} [[status]]"
+      },
+      "args": [
+        {
+          "type": "dropdown",
+          "name": "status",
+          "title": { "en": "Status", "de": "Status" },
+          "values": [
+            { "id": "ok", "title": { "en": "OK", "de": "OK" } },
+            { "id": "info", "title": { "en": "Info", "de": "Info" } },
+            { "id": "warn", "title": { "en": "Warning", "de": "Warnung" } }
+          ]
         }
       ]
     }

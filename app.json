@@ -1,7 +1,7 @@
 {
   "_comment": "This file is generated. Please edit .homeycompose/app.json instead.",
   "id": "net.menrath.airquality-station",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "compatibility": ">=12.3.0",
   "runtime": "nodejs",
   "sdk": 3,
@@ -193,6 +193,73 @@
         ]
       },
       {
+        "id": "info_threshold_exceeded",
+        "title": {
+          "en": "Info threshold exceeded",
+          "de": "Info-Schwelle überschritten"
+        },
+        "hint": {
+          "en": "Triggers when any Info threshold is exceeded. Use this for gentle reminders; Warn alerts stay on the existing air-quality alarm cards.",
+          "de": "Wird ausgelöst, wenn eine Info-Schwelle überschritten wird. Geeignet für sanfte Hinweise; Warn-Alarme bleiben auf den bestehenden Luftqualitäts-Alarmkarten."
+        },
+        "tokens": [
+          {
+            "name": "metric",
+            "type": "string",
+            "title": {
+              "en": "Metric",
+              "de": "Messwert"
+            },
+            "example": "pm25"
+          },
+          {
+            "name": "value",
+            "type": "number",
+            "title": {
+              "en": "Value",
+              "de": "Wert"
+            },
+            "example": 16.2
+          }
+        ],
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=airquality-station"
+          }
+        ]
+      },
+      {
+        "id": "overall_status_changed",
+        "title": {
+          "en": "Overall air quality status changed",
+          "de": "Gesamtluftqualitätsstatus hat sich geändert"
+        },
+        "hint": {
+          "en": "Triggers when the overall status changes between OK, Info and Warning.",
+          "de": "Wird ausgelöst, wenn sich der Gesamtstatus zwischen OK, Info und Warnung ändert."
+        },
+        "tokens": [
+          {
+            "name": "status",
+            "type": "string",
+            "title": {
+              "en": "Status",
+              "de": "Status"
+            },
+            "example": "info"
+          }
+        ],
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=airquality-station"
+          }
+        ]
+      },
+      {
         "id": "firmware_update_available",
         "title": {
           "en": "Firmware update became available",
@@ -227,6 +294,57 @@
             "type": "device",
             "name": "device",
             "filter": "driver_id=airquality-station"
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "id": "overall_air_quality_status_is",
+        "title": {
+          "en": "Overall air quality status is !{{OK|not OK}}",
+          "de": "Gesamtluftqualitätsstatus ist !{{OK|nicht OK}}"
+        },
+        "titleFormatted": {
+          "en": "Overall air quality status !{{is|isn't}} [[status]]",
+          "de": "Gesamtluftqualitätsstatus !{{ist|ist nicht}} [[status]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=airquality-station"
+          },
+          {
+            "type": "dropdown",
+            "name": "status",
+            "title": {
+              "en": "Status",
+              "de": "Status"
+            },
+            "values": [
+              {
+                "id": "ok",
+                "title": {
+                  "en": "OK",
+                  "de": "OK"
+                }
+              },
+              {
+                "id": "info",
+                "title": {
+                  "en": "Info",
+                  "de": "Info"
+                }
+              },
+              {
+                "id": "warn",
+                "title": {
+                  "en": "Warning",
+                  "de": "Warnung"
+                }
+              }
+            ]
           }
         ]
       }
@@ -291,6 +409,8 @@
       "capabilities": [
         "measure_temperature",
         "measure_humidity",
+        "measure_dew_point",
+        "measure_abs_humidity",
         "measure_pm25",
         "measure_pm10",
         "measure_pm1",
@@ -298,7 +418,9 @@
         "measure_voc_index",
         "measure_nox_index",
         "measure_rssi",
+        "overall_air_quality_status",
         "alarm_air_quality",
+        "alarm_air_quality_info",
         "alarm_firmware_update"
       ],
       "capabilitiesOptions": {
@@ -308,11 +430,31 @@
         "measure_humidity": {
           "insights": true
         },
+        "measure_dew_point": {
+          "insights": true
+        },
+        "measure_abs_humidity": {
+          "insights": true
+        },
         "measure_pm25": {
           "insights": true
         },
         "measure_pm10": {
           "insights": true
+        },
+        "overall_air_quality_status": {
+          "insights": true
+        },
+        "alarm_air_quality_info": {
+          "insights": true,
+          "insightsTitleTrue": {
+            "en": "Info threshold exceeded",
+            "de": "Info-Schwelle überschritten"
+          },
+          "insightsTitleFalse": {
+            "en": "Info threshold cleared",
+            "de": "Info-Schwelle wieder eingehalten"
+          }
         },
         "alarm_air_quality": {
           "insights": true,
@@ -484,6 +626,34 @@
         "de": "Luftqualitäts-Alarm ausgeschaltet"
       }
     },
+    "alarm_air_quality_info": {
+      "type": "boolean",
+      "title": {
+        "en": "Info Threshold Exceeded",
+        "de": "Info-Schwelle überschritten"
+      },
+      "getable": true,
+      "setable": false,
+      "insights": true,
+      "uiComponent": "sensor",
+      "icon": "/assets/capabilities/alarm_air_quality_info.svg",
+      "titleTrue": {
+        "en": "Info",
+        "de": "Info"
+      },
+      "titleFalse": {
+        "en": "OK",
+        "de": "OK"
+      },
+      "insightsTitleTrue": {
+        "en": "Info threshold exceeded",
+        "de": "Info-Schwelle überschritten"
+      },
+      "insightsTitleFalse": {
+        "en": "Info threshold cleared",
+        "de": "Info-Schwelle wieder eingehalten"
+      }
+    },
     "alarm_firmware_update": {
       "type": "boolean",
       "title": {
@@ -511,6 +681,41 @@
         "en": "Firmware is up to date",
         "de": "Firmware ist aktuell"
       }
+    },
+    "measure_abs_humidity": {
+      "type": "number",
+      "title": {
+        "en": "Absolute Humidity",
+        "de": "Absolute Luftfeuchtigkeit"
+      },
+      "units": {
+        "en": "g/m³",
+        "de": "g/m³"
+      },
+      "decimals": 2,
+      "min": 0,
+      "getable": true,
+      "setable": false,
+      "insights": true,
+      "uiComponent": "sensor",
+      "icon": "/assets/capabilities/measure_abs_humidity.svg"
+    },
+    "measure_dew_point": {
+      "type": "number",
+      "title": {
+        "en": "Dew Point",
+        "de": "Taupunkt"
+      },
+      "units": {
+        "en": "°C",
+        "de": "°C"
+      },
+      "decimals": 1,
+      "getable": true,
+      "setable": false,
+      "insights": true,
+      "uiComponent": "sensor",
+      "icon": "/assets/capabilities/measure_dew_point.svg"
     },
     "measure_nox_index": {
       "type": "number",
@@ -604,6 +809,41 @@
       "insights": true,
       "uiComponent": "sensor",
       "icon": "/assets/capabilities/measure_voc_index.svg"
+    },
+    "overall_air_quality_status": {
+      "type": "enum",
+      "title": {
+        "en": "Overall Air Quality Status",
+        "de": "Gesamtluftqualitätsstatus"
+      },
+      "getable": true,
+      "setable": false,
+      "insights": true,
+      "uiComponent": "sensor",
+      "icon": "/assets/capabilities/overall_air_quality_status.svg",
+      "values": [
+        {
+          "id": "ok",
+          "title": {
+            "en": "OK",
+            "de": "OK"
+          }
+        },
+        {
+          "id": "info",
+          "title": {
+            "en": "Info",
+            "de": "Info"
+          }
+        },
+        {
+          "id": "warn",
+          "title": {
+            "en": "Warning",
+            "de": "Warnung"
+          }
+        }
+      ]
     }
   },
   "discovery": {

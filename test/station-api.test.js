@@ -10,7 +10,7 @@ function sendJson(res, statusCode, body) {
   res.end(JSON.stringify(body));
 }
 
-function startMock({ firmware = '2.0.0-m1', v21 = false } = {}) {
+function startMock({ firmware = '2.0.0-m1', v21 = false, v22 = false, v23 = false } = {}) {
   const server = http.createServer((req, res) => {
     if (req.method === 'GET' && req.url === '/api/status') {
       const payload = {
@@ -29,7 +29,7 @@ function startMock({ firmware = '2.0.0-m1', v21 = false } = {}) {
         ip: '127.0.0.1',
         mac: 'AA:BB:CC:DD:EE:FF',
       };
-      if (v21) {
+      if (v21 || v22 || v23) {
         payload.alerts = {
           any: true,
           temp: false,
@@ -54,6 +54,34 @@ function startMock({ firmware = '2.0.0-m1', v21 = false } = {}) {
           pm10_max: 40.0,
           hysteresis_pct: 2.0,
         };
+        if (v22 || v23) {
+          payload.thresholds.temp_info_min = 18.0;
+          payload.thresholds.temp_info_max = 24.0;
+          payload.thresholds.humidity_info_min = 35.0;
+          payload.thresholds.humidity_info_max = 60.0;
+          payload.thresholds.voc_info_max = 150.0;
+          payload.thresholds.nox_info_max = 20.0;
+          payload.thresholds.pm1_info_max = 10.0;
+          payload.thresholds.pm25_info_max = 15.0;
+          payload.thresholds.pm4_info_max = 25.0;
+          payload.thresholds.pm10_info_max = 45.0;
+        }
+        if (v23) {
+          payload.dew_point = 8.8;
+          payload.abs_humidity = 8.41;
+          payload.overall_status = 'warn';
+          payload.info_alerts = {
+            any: true,
+            temp: false,
+            humidity: false,
+            voc: false,
+            nox: false,
+            pm1: false,
+            pm25: true,
+            pm4: false,
+            pm10: false,
+          };
+        }
         payload.ota = {
           current_version: firmware,
           latest_version: '2.2.0',
@@ -79,7 +107,7 @@ function startMock({ firmware = '2.0.0-m1', v21 = false } = {}) {
       return;
     }
     if (req.method === 'POST' && req.url === '/api/sen55/clean') {
-      if (!v21) {
+      if (!v21 && !v22 && !v23) {
         res.writeHead(404);
         res.end('nope');
         return;
@@ -102,15 +130,21 @@ function startMock({ firmware = '2.0.0-m1', v21 = false } = {}) {
 describe('station-api', () => {
   let mock;
   let mockV21;
+  let mockV22;
+  let mockV23;
 
   before(async () => {
     mock = await startMock();
     mockV21 = await startMock({ firmware: '2.1.0', v21: true });
+    mockV22 = await startMock({ firmware: '2.2.1', v22: true });
+    mockV23 = await startMock({ firmware: '2.3.0', v23: true });
   });
 
   after(() => {
     mock.server.close();
     mockV21.server.close();
+    mockV22.server.close();
+    mockV23.server.close();
   });
 
   it('probes status, history and refresh', async () => {
@@ -136,6 +170,28 @@ describe('station-api', () => {
     assert.equal(status.ota.latest_version, '2.2.0');
     assert.equal(status.ota.update_available, true);
     assert.equal(status.thresholds.voc_max, 400);
+    assert.equal(status.info_alerts.any, false);
+    assert.equal(status.overall_status, 'warn');
+    assert.equal(typeof status.dew_point, 'number');
+    assert.equal(typeof status.abs_humidity, 'number');
+  });
+
+  it('derives v2.2.x info alerts from Info thresholds', async () => {
+    const status = await api.getStatus(mockV22.host);
+    assert.equal(status.firmware, '2.2.1');
+    assert.equal(status.thresholds.pm25_info_max, 15);
+    assert.equal(status.info_alerts.pm25, true);
+    assert.equal(status.info_alerts.any, true);
+    assert.equal(status.overall_status, 'warn');
+  });
+
+  it('parses firmware v2.3.0 climate and overall status fields', async () => {
+    const status = await api.getStatus(mockV23.host);
+    assert.equal(status.firmware, '2.3.0');
+    assert.equal(status.dew_point, 8.8);
+    assert.equal(status.abs_humidity, 8.41);
+    assert.equal(status.info_alerts.pm25, true);
+    assert.equal(status.overall_status, 'warn');
   });
 
   it('starts SEN55 fan cleaning on firmware v2.1.0', async () => {
