@@ -1,0 +1,19 @@
+{
+  "type": "boolean",
+  "title": { "en": "Air Quality Alert", "de": "Luftqualitäts-Alarm" },
+  "getable": true,
+  "setable": false,
+  "insights": true,
+  "uiComponent": "sensor",
+  "icon": "/assets/capabilities/alarm_air_quality.svg",
+  "titleTrue": { "en": "Alert", "de": "Alarm" },
+  "titleFalse": { "en": "OK", "de": "OK" },
+  "insightsTitleTrue": {
+    "en": "Air quality alert turned on",
+    "de": "Luftqualitäts-Alarm eingeschaltet"
+  },
+  "insightsTitleFalse": {
+    "en": "Air quality alert turned off",
+    "de": "Luftqualitäts-Alarm ausgeschaltet"
+  }
+}

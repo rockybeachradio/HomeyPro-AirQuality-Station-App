@@ -16,6 +16,8 @@ const CAPABILITY_MAP = {
   measure_rssi: 'rssi',
 };
 
+const ALARM_CAPABILITIES = ['alarm_air_quality', 'alarm_firmware_update'];
+
 class AirQualityStationDevice extends Homey.Device {
   async onInit() {
     this.polling = false;
@@ -23,9 +25,11 @@ class AirQualityStationDevice extends Homey.Device {
     this.lastStatus = null;
     this.lastAirQuality = null;
     this.lastPm25 = null;
+    this.lastFirmwareUpdateAvailable = this.getCapabilityValue('alarm_firmware_update') === true;
 
     this.pm25Trigger = this.homey.flow.getDeviceTriggerCard('pm25_threshold');
     this.airQualityTrigger = this.homey.flow.getDeviceTriggerCard('air_quality_status_changed');
+    this.firmwareUpdateTrigger = this.homey.flow.getDeviceTriggerCard('firmware_update_available');
 
     await this.ensureCapabilities();
     this.startPolling();
@@ -92,13 +96,20 @@ class AirQualityStationDevice extends Homey.Device {
   }
 
   async ensureCapabilities() {
-    for (const capability of Object.keys(CAPABILITY_MAP)) {
+    const capabilities = [...Object.keys(CAPABILITY_MAP), ...ALARM_CAPABILITIES];
+    for (const capability of capabilities) {
       if (!this.hasCapability(capability)) {
         try {
           await this.addCapability(capability);
         } catch (err) {
           this.error(`Unable to add capability ${capability}`, err);
         }
+      }
+    }
+
+    for (const capability of ALARM_CAPABILITIES) {
+      if (this.hasCapability(capability) && this.getCapabilityValue(capability) == null) {
+        await this.setCapabilityValue(capability, false).catch((err) => this.error(err));
       }
     }
   }
@@ -141,6 +152,14 @@ class AirQualityStationDevice extends Homey.Device {
     }
   }
 
+  async setCapabilityIfChanged(capability, value) {
+    if (!this.hasCapability(capability)) return;
+    const current = this.getCapabilityValue(capability);
+    if (current !== value) {
+      await this.setCapabilityValue(capability, value);
+    }
+  }
+
   async applyStatus(status) {
     if (status.valid === false) {
       this.log('Station reported invalid SEN55 readings; keeping last values');
@@ -156,6 +175,12 @@ class AirQualityStationDevice extends Homey.Device {
       }
     }
 
+    const airQualityAlert = Boolean(status.alerts && status.alerts.any);
+    await this.setCapabilityIfChanged('alarm_air_quality', airQualityAlert);
+
+    const updateAvailable = Boolean(status.ota && status.ota.update_available);
+    await this.setCapabilityIfChanged('alarm_firmware_update', updateAvailable);
+
     if (status.firmware) {
       await this.setStoreValue('firmware', status.firmware).catch(() => {});
     }
@@ -163,7 +188,34 @@ class AirQualityStationDevice extends Homey.Device {
       await this.setStoreValue('mac', status.mac).catch(() => {});
     }
 
+    await this.updateFirmwareMetadata(status);
     await this.emitFlowEvents(status);
+  }
+
+  async updateFirmwareMetadata(status) {
+    const ota = status.ota;
+    const firmwareVersion = (ota && ota.current_version) || status.firmware || null;
+    const latestFirmwareVersion = (ota && ota.latest_version) || null;
+    const settingsPatch = {};
+
+    if (firmwareVersion) {
+      await this.setStoreValue('firmware_version', firmwareVersion).catch(() => {});
+      if (this.getSetting('firmware_version') !== firmwareVersion) {
+        settingsPatch.firmware_version = firmwareVersion;
+      }
+    }
+
+    if (ota) {
+      const latestValue = latestFirmwareVersion || this.homey.__('settings.firmware_unknown');
+      await this.setStoreValue('latest_firmware_version', latestFirmwareVersion).catch(() => {});
+      if (this.getSetting('latest_firmware_version') !== latestValue) {
+        settingsPatch.latest_firmware_version = latestValue;
+      }
+    }
+
+    if (Object.keys(settingsPatch).length) {
+      await this.setSettings(settingsPatch).catch((err) => this.error(err));
+    }
   }
 
   async emitFlowEvents(status) {
@@ -182,11 +234,33 @@ class AirQualityStationDevice extends Homey.Device {
         .catch((err) => this.error(err));
     }
     this.lastAirQuality = airQuality;
+
+    const updateAvailable = Boolean(status.ota && status.ota.update_available);
+    if (updateAvailable && this.lastFirmwareUpdateAvailable !== true) {
+      const tokens = {
+        latest_version: (status.ota && status.ota.latest_version) || '',
+        current_version: (status.ota && status.ota.current_version) || status.firmware || '',
+      };
+      await this.firmwareUpdateTrigger.trigger(this, tokens, tokens).catch((err) => this.error(err));
+    }
+    this.lastFirmwareUpdateAvailable = updateAvailable;
   }
 
   async refreshDisplay() {
     await api.refreshDisplay(this.getHost(), { timeoutMs: 8000 });
     return true;
+  }
+
+  async cleanFan() {
+    try {
+      await api.cleanFan(this.getHost(), { timeoutMs: 20000 });
+      return true;
+    } catch (err) {
+      if (err && err.code === 'CLEAN_UNSUPPORTED') {
+        throw new Error(this.homey.__('device.clean_unsupported'));
+      }
+      throw err;
+    }
   }
 
   async getWidgetPayload() {
@@ -221,6 +295,8 @@ class AirQualityStationDevice extends Homey.Device {
             nox: status.nox,
             rssi: status.rssi,
             firmware: status.firmware,
+            alerts: status.alerts,
+            ota: status.ota,
           }
         : {
             temperature: this.getCapabilityValue('measure_temperature'),

@@ -40,6 +40,99 @@ describe('normalizeStatus', () => {
     assert.equal(status.rssi, -61);
     assert.equal(status.mac, 'aa:bb:cc:dd:ee:ff');
     assert.equal(looksLikeStation(status.raw), true);
+    assert.equal(status.alerts.any, false);
+    assert.equal(status.alerts.present, false);
+    assert.equal(status.alerts.pm25, false);
+    assert.equal(status.thresholds, null);
+    assert.equal(status.ota, null);
+  });
+
+  it('parses firmware v2.1.0 alerts, thresholds and ota fields', () => {
+    const status = normalizeStatus({
+      device: 'airquality-station',
+      firmware: '2.1.0',
+      valid: true,
+      pm1: 3.1,
+      pm25: 18.4,
+      pm4: 7.0,
+      pm10: 8.4,
+      humidity: 44.5,
+      temperature: 21.4,
+      voc: 98,
+      nox: 1,
+      rssi: -61,
+      alerts: {
+        any: true,
+        temp: false,
+        humidity: false,
+        voc: false,
+        nox: false,
+        pm1: false,
+        pm25: true,
+        pm4: false,
+        pm10: false,
+      },
+      thresholds: {
+        temp_min: 19.0,
+        temp_max: 22.0,
+        humidity_min: 40.0,
+        humidity_max: 60.0,
+        voc_max: 400.0,
+        nox_max: 40.0,
+        pm1_max: 10.0,
+        pm25_max: 15.0,
+        pm4_max: 25.0,
+        pm10_max: 40.0,
+        hysteresis_pct: 2.0,
+      },
+      ota: {
+        current_version: '2.1.0',
+        latest_version: '2.2.0',
+        update_available: true,
+        checking: false,
+        updating: false,
+        progress: 0,
+        error: '',
+      },
+    });
+
+    assert.equal(status.firmware, '2.1.0');
+    assert.equal(status.alerts.present, true);
+    assert.equal(status.alerts.any, true);
+    assert.equal(status.alerts.pm25, true);
+    assert.equal(status.alerts.temp, false);
+    assert.equal(status.thresholds.pm25_max, 15);
+    assert.equal(status.thresholds.hysteresis_pct, 2);
+    assert.equal(status.ota.current_version, '2.1.0');
+    assert.equal(status.ota.latest_version, '2.2.0');
+    assert.equal(status.ota.update_available, true);
+    assert.equal(status.ota.checking, false);
+    assert.equal(status.ota.progress, 0);
+  });
+
+  it('defaults missing v2.0.0 alert flags and keeps ota absent', () => {
+    const status = normalizeStatus({
+      device: 'airquality-station',
+      firmware: '2.0.0',
+      pm25: 6.2,
+      voc: 98,
+    });
+
+    assert.equal(status.alerts.any, false);
+    assert.equal(status.ota, null);
+    assert.equal(status.thresholds, null);
+  });
+
+  it('derives alerts.any from individual flags when the aggregate is omitted', () => {
+    const status = normalizeStatus({
+      firmware: '2.1.0',
+      pm25: 20,
+      voc: 90,
+      alerts: { voc: true },
+    });
+    assert.equal(status.alerts.any, true);
+    assert.equal(status.alerts.voc, true);
+    assert.equal(status.alerts.pm25, false);
   });
 
   it('accepts alias and nested field names', () => {
