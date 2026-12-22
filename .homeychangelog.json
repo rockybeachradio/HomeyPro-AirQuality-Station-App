@@ -1,4 +1,8 @@
 {
+  "1.1.0": {
+    "en": "Adds air-quality threshold alerts, firmware update status, and SEN55 fan cleaning for firmware v2.1.0 while remaining compatible with v2.0.0.",
+    "de": "Ergänzt Luftqualitäts-Schwellwertalarme, Firmware-Update-Status und SEN55-Lüfterreinigung für Firmware v2.1.0 bei voller Kompatibilität mit v2.0.0."
+  },
   "1.0.0": {
     "en": "Initial release: local SEN55 readings, Insights history, Flow cards, and a dashboard widget.",
     "de": "Erste Version: lokale SEN55-Messwerte, Insights-Verlauf, Flow-Karten und ein Dashboard-Widget."

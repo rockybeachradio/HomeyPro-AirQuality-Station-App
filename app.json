@@ -1,7 +1,7 @@
 {
   "_comment": "This file is generated. Please edit .homeycompose/app.json instead.",
   "id": "net.menrath.airquality-station",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "compatibility": ">=12.3.0",
   "runtime": "nodejs",
   "sdk": 3,
@@ -155,6 +155,80 @@
             "filter": "driver_id=airquality-station"
           }
         ]
+      },
+      {
+        "id": "alarm_air_quality_true",
+        "title": {
+          "en": "Air quality threshold alert turned on",
+          "de": "Luftqualitäts-Alarm eingeschaltet"
+        },
+        "hint": {
+          "en": "Triggers when any configured station threshold is exceeded.",
+          "de": "Wird ausgelöst, wenn ein konfigurierter Stations-Schwellwert überschritten wird."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=airquality-station"
+          }
+        ]
+      },
+      {
+        "id": "alarm_air_quality_false",
+        "title": {
+          "en": "Air quality threshold alert turned off",
+          "de": "Luftqualitäts-Alarm ausgeschaltet"
+        },
+        "hint": {
+          "en": "Triggers when all station readings are back within their thresholds.",
+          "de": "Wird ausgelöst, wenn alle Stationswerte wieder innerhalb der Schwellwerte liegen."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=airquality-station"
+          }
+        ]
+      },
+      {
+        "id": "firmware_update_available",
+        "title": {
+          "en": "Firmware update became available",
+          "de": "Firmware-Update wurde verfügbar"
+        },
+        "hint": {
+          "en": "Triggers when the station reports a newer firmware version.",
+          "de": "Wird ausgelöst, wenn die Station eine neuere Firmware-Version meldet."
+        },
+        "tokens": [
+          {
+            "name": "latest_version",
+            "type": "string",
+            "title": {
+              "en": "Latest version",
+              "de": "Neueste Version"
+            },
+            "example": "2.1.0"
+          },
+          {
+            "name": "current_version",
+            "type": "string",
+            "title": {
+              "en": "Current version",
+              "de": "Aktuelle Version"
+            },
+            "example": "2.0.0"
+          }
+        ],
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=airquality-station"
+          }
+        ]
       }
     ],
     "actions": [
@@ -167,6 +241,24 @@
         "hint": {
           "en": "Asks the station to redraw the e-paper dashboard immediately.",
           "de": "Fordert die Station auf, das E-Paper-Dashboard sofort neu zu zeichnen."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=airquality-station"
+          }
+        ]
+      },
+      {
+        "id": "clean_sen55_fan",
+        "title": {
+          "en": "Clean SEN55 Fan",
+          "de": "SEN55-Lüfter reinigen"
+        },
+        "hint": {
+          "en": "Starts the SEN55 10-second fan self-cleaning cycle. Requires firmware v2.1.0 or newer.",
+          "de": "Startet den 10-sekündigen SEN55-Lüfter-Selbstreinigungszyklus. Benötigt Firmware v2.1.0 oder neuer."
         },
         "args": [
           {
@@ -205,7 +297,9 @@
         "measure_pm4",
         "measure_voc_index",
         "measure_nox_index",
-        "measure_rssi"
+        "measure_rssi",
+        "alarm_air_quality",
+        "alarm_firmware_update"
       ],
       "capabilitiesOptions": {
         "measure_temperature": {
@@ -219,6 +313,28 @@
         },
         "measure_pm10": {
           "insights": true
+        },
+        "alarm_air_quality": {
+          "insights": true,
+          "insightsTitleTrue": {
+            "en": "Air quality alert turned on",
+            "de": "Luftqualitäts-Alarm eingeschaltet"
+          },
+          "insightsTitleFalse": {
+            "en": "Air quality alert turned off",
+            "de": "Luftqualitäts-Alarm ausgeschaltet"
+          }
+        },
+        "alarm_firmware_update": {
+          "insights": true,
+          "insightsTitleTrue": {
+            "en": "Firmware update available",
+            "de": "Firmware-Update verfügbar"
+          },
+          "insightsTitleFalse": {
+            "en": "Firmware is up to date",
+            "de": "Firmware ist aktuell"
+          }
         }
       },
       "pair": [
@@ -284,6 +400,32 @@
             "en": "Software offset written to the station with POST /api/settings.",
             "de": "Software-Offset, der per POST /api/settings an die Station gesendet wird."
           }
+        },
+        {
+          "id": "firmware_version",
+          "type": "label",
+          "label": {
+            "en": "Firmware version",
+            "de": "Firmware-Version"
+          },
+          "value": "—",
+          "hint": {
+            "en": "Installed firmware reported by the station.",
+            "de": "Installierte Firmware, die von der Station gemeldet wird."
+          }
+        },
+        {
+          "id": "latest_firmware_version",
+          "type": "label",
+          "label": {
+            "en": "Latest firmware version",
+            "de": "Neueste Firmware-Version"
+          },
+          "value": "—",
+          "hint": {
+            "en": "Latest firmware reported by the station OTA checker (v2.1.0 and newer).",
+            "de": "Neueste Firmware laut OTA-Prüfung der Station (ab v2.1.0)."
+          }
         }
       ]
     }
@@ -314,6 +456,62 @@
     }
   },
   "capabilities": {
+    "alarm_air_quality": {
+      "type": "boolean",
+      "title": {
+        "en": "Air Quality Alert",
+        "de": "Luftqualitäts-Alarm"
+      },
+      "getable": true,
+      "setable": false,
+      "insights": true,
+      "uiComponent": "sensor",
+      "icon": "/assets/capabilities/alarm_air_quality.svg",
+      "titleTrue": {
+        "en": "Alert",
+        "de": "Alarm"
+      },
+      "titleFalse": {
+        "en": "OK",
+        "de": "OK"
+      },
+      "insightsTitleTrue": {
+        "en": "Air quality alert turned on",
+        "de": "Luftqualitäts-Alarm eingeschaltet"
+      },
+      "insightsTitleFalse": {
+        "en": "Air quality alert turned off",
+        "de": "Luftqualitäts-Alarm ausgeschaltet"
+      }
+    },
+    "alarm_firmware_update": {
+      "type": "boolean",
+      "title": {
+        "en": "Firmware Update Available",
+        "de": "Firmware-Update verfügbar"
+      },
+      "getable": true,
+      "setable": false,
+      "insights": true,
+      "uiComponent": "sensor",
+      "icon": "/assets/capabilities/alarm_firmware_update.svg",
+      "titleTrue": {
+        "en": "Update available",
+        "de": "Update verfügbar"
+      },
+      "titleFalse": {
+        "en": "Up to date",
+        "de": "Aktuell"
+      },
+      "insightsTitleTrue": {
+        "en": "Firmware update available",
+        "de": "Firmware-Update verfügbar"
+      },
+      "insightsTitleFalse": {
+        "en": "Firmware is up to date",
+        "de": "Firmware ist aktuell"
+      }
+    },
     "measure_nox_index": {
       "type": "number",
       "title": {

@@ -7,9 +7,11 @@
   "settings": {
     "host_invalid": "Bitte einen gültigen Host oder eine IP-Adresse eingeben.",
     "poll_invalid": "Das Abfrageintervall muss zwischen 10 und 3600 Sekunden liegen.",
-    "offset_invalid": "Der Temperatur-Offset muss zwischen -10 und 10 °C liegen."
+    "offset_invalid": "Der Temperatur-Offset muss zwischen -10 und 10 °C liegen.",
+    "firmware_unknown": "Unbekannt"
   },
   "device": {
-    "unavailable": "AirQuality Station ist nicht erreichbar."
+    "unavailable": "AirQuality Station ist nicht erreichbar.",
+    "clean_unsupported": "Die SEN55-Lüfterreinigung benötigt Firmware v2.1.0 oder neuer."
   }
 }

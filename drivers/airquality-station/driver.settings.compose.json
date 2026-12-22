@@ -51,5 +51,31 @@
       "en": "Software offset written to the station with POST /api/settings.",
       "de": "Software-Offset, der per POST /api/settings an die Station gesendet wird."
     }
+  },
+  {
+    "id": "firmware_version",
+    "type": "label",
+    "label": {
+      "en": "Firmware version",
+      "de": "Firmware-Version"
+    },
+    "value": "—",
+    "hint": {
+      "en": "Installed firmware reported by the station.",
+      "de": "Installierte Firmware, die von der Station gemeldet wird."
+    }
+  },
+  {
+    "id": "latest_firmware_version",
+    "type": "label",
+    "label": {
+      "en": "Latest firmware version",
+      "de": "Neueste Firmware-Version"
+    },
+    "value": "—",
+    "hint": {
+      "en": "Latest firmware reported by the station OTA checker (v2.1.0 and newer).",
+      "de": "Neueste Firmware laut OTA-Prüfung der Station (ab v2.1.0)."
+    }
   }
 ]

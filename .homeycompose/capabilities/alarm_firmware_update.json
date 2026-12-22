@@ -1,0 +1,19 @@
+{
+  "type": "boolean",
+  "title": { "en": "Firmware Update Available", "de": "Firmware-Update verfügbar" },
+  "getable": true,
+  "setable": false,
+  "insights": true,
+  "uiComponent": "sensor",
+  "icon": "/assets/capabilities/alarm_firmware_update.svg",
+  "titleTrue": { "en": "Update available", "de": "Update verfügbar" },
+  "titleFalse": { "en": "Up to date", "de": "Aktuell" },
+  "insightsTitleTrue": {
+    "en": "Firmware update available",
+    "de": "Firmware-Update verfügbar"
+  },
+  "insightsTitleFalse": {
+    "en": "Firmware is up to date",
+    "de": "Firmware ist aktuell"
+  }
+}

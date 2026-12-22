@@ -7,9 +7,11 @@
   "settings": {
     "host_invalid": "Enter a valid host or IP address.",
     "poll_invalid": "Polling interval must be between 10 and 3600 seconds.",
-    "offset_invalid": "Temperature offset must be between -10 and 10 °C."
+    "offset_invalid": "Temperature offset must be between -10 and 10 °C.",
+    "firmware_unknown": "Unknown"
   },
   "device": {
-    "unavailable": "AirQuality Station is unreachable."
+    "unavailable": "AirQuality Station is unreachable.",
+    "clean_unsupported": "SEN55 fan cleaning requires firmware v2.1.0 or newer."
   }
 }

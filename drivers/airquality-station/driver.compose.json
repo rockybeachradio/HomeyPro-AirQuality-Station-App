@@ -20,13 +20,37 @@
     "measure_pm4",
     "measure_voc_index",
     "measure_nox_index",
-    "measure_rssi"
+    "measure_rssi",
+    "alarm_air_quality",
+    "alarm_firmware_update"
   ],
   "capabilitiesOptions": {
     "measure_temperature": { "insights": true },
     "measure_humidity": { "insights": true },
     "measure_pm25": { "insights": true },
-    "measure_pm10": { "insights": true }
+    "measure_pm10": { "insights": true },
+    "alarm_air_quality": {
+      "insights": true,
+      "insightsTitleTrue": {
+        "en": "Air quality alert turned on",
+        "de": "Luftqualitäts-Alarm eingeschaltet"
+      },
+      "insightsTitleFalse": {
+        "en": "Air quality alert turned off",
+        "de": "Luftqualitäts-Alarm ausgeschaltet"
+      }
+    },
+    "alarm_firmware_update": {
+      "insights": true,
+      "insightsTitleTrue": {
+        "en": "Firmware update available",
+        "de": "Firmware-Update verfügbar"
+      },
+      "insightsTitleFalse": {
+        "en": "Firmware is up to date",
+        "de": "Firmware ist aktuell"
+      }
+    }
   },
   "pair": [
     {

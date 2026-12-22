@@ -5,13 +5,17 @@ const assert = require('node:assert/strict');
 const http = require('http');
 const api = require('../lib/station-api');
 
-function startMock() {
+function sendJson(res, statusCode, body) {
+  res.writeHead(statusCode, { 'Content-Type': 'application/json' });
+  res.end(JSON.stringify(body));
+}
+
+function startMock({ firmware = '2.0.0-m1', v21 = false } = {}) {
   const server = http.createServer((req, res) => {
     if (req.method === 'GET' && req.url === '/api/status') {
-      res.writeHead(200, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({
+      const payload = {
         device: 'airquality-station',
-        firmware: '2.0.0-m1',
+        firmware,
         valid: true,
         pm1: 3.1,
         pm25: 6.2,
@@ -24,20 +28,63 @@ function startMock() {
         rssi: -61,
         ip: '127.0.0.1',
         mac: 'AA:BB:CC:DD:EE:FF',
-      }));
+      };
+      if (v21) {
+        payload.alerts = {
+          any: true,
+          temp: false,
+          humidity: false,
+          voc: false,
+          nox: false,
+          pm1: false,
+          pm25: true,
+          pm4: false,
+          pm10: false,
+        };
+        payload.thresholds = {
+          temp_min: 19.0,
+          temp_max: 22.0,
+          humidity_min: 40.0,
+          humidity_max: 60.0,
+          voc_max: 400.0,
+          nox_max: 40.0,
+          pm1_max: 10.0,
+          pm25_max: 15.0,
+          pm4_max: 25.0,
+          pm10_max: 40.0,
+          hysteresis_pct: 2.0,
+        };
+        payload.ota = {
+          current_version: firmware,
+          latest_version: '2.2.0',
+          update_available: true,
+          checking: false,
+          updating: false,
+          progress: 0,
+          error: '',
+        };
+      }
+      sendJson(res, 200, payload);
       return;
     }
     if (req.method === 'GET' && req.url === '/api/history') {
-      res.writeHead(200, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({
+      sendJson(res, 200, {
         interval_s: 60,
         samples: [{ ts: 1, pm25: 6.2, voc: 98, temperature: 21.4 }],
-      }));
+      });
       return;
     }
     if (req.method === 'POST' && req.url === '/api/refresh') {
-      res.writeHead(200, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ ok: true }));
+      sendJson(res, 200, { ok: true });
+      return;
+    }
+    if (req.method === 'POST' && req.url === '/api/sen55/clean') {
+      if (!v21) {
+        res.writeHead(404);
+        res.end('nope');
+        return;
+      }
+      sendJson(res, 200, { ok: true, cleaning: true });
       return;
     }
     res.writeHead(404);
@@ -54,24 +101,54 @@ function startMock() {
 
 describe('station-api', () => {
   let mock;
+  let mockV21;
 
   before(async () => {
     mock = await startMock();
+    mockV21 = await startMock({ firmware: '2.1.0', v21: true });
   });
 
   after(() => {
     mock.server.close();
+    mockV21.server.close();
   });
 
   it('probes status, history and refresh', async () => {
     const status = await api.probe(mock.host);
     assert.equal(status.pm25, 6.2);
     assert.equal(status.recognized, true);
+    assert.equal(status.alerts.any, false);
+    assert.equal(status.ota, null);
 
     const history = await api.getHistory(mock.host);
     assert.equal(history.samples[0].pm25, 6.2);
 
     const refresh = await api.refreshDisplay(mock.host);
     assert.equal(refresh.ok, true);
+  });
+
+  it('parses v2.1.0 status alerts and ota metadata', async () => {
+    const status = await api.getStatus(mockV21.host);
+    assert.equal(status.firmware, '2.1.0');
+    assert.equal(status.alerts.any, true);
+    assert.equal(status.alerts.pm25, true);
+    assert.equal(status.ota.current_version, '2.1.0');
+    assert.equal(status.ota.latest_version, '2.2.0');
+    assert.equal(status.ota.update_available, true);
+    assert.equal(status.thresholds.voc_max, 400);
+  });
+
+  it('starts SEN55 fan cleaning on firmware v2.1.0', async () => {
+    const result = await api.cleanFan(mockV21.host);
+    assert.equal(result.ok, true);
+    assert.equal(result.cleaning, true);
+  });
+
+  it('reports fan cleaning as unsupported on firmware v2.0.0', async () => {
+    await assert.rejects(() => api.cleanFan(mock.host), (err) => {
+      assert.equal(err.code, 'CLEAN_UNSUPPORTED');
+      assert.equal(err.statusCode, 404);
+      return true;
+    });
   });
 });

@@ -65,6 +65,53 @@
           "example": "good"
         }
       ]
+    },
+    {
+      "id": "alarm_air_quality_true",
+      "title": {
+        "en": "Air quality threshold alert turned on",
+        "de": "Luftqualitäts-Alarm eingeschaltet"
+      },
+      "hint": {
+        "en": "Triggers when any configured station threshold is exceeded.",
+        "de": "Wird ausgelöst, wenn ein konfigurierter Stations-Schwellwert überschritten wird."
+      }
+    },
+    {
+      "id": "alarm_air_quality_false",
+      "title": {
+        "en": "Air quality threshold alert turned off",
+        "de": "Luftqualitäts-Alarm ausgeschaltet"
+      },
+      "hint": {
+        "en": "Triggers when all station readings are back within their thresholds.",
+        "de": "Wird ausgelöst, wenn alle Stationswerte wieder innerhalb der Schwellwerte liegen."
+      }
+    },
+    {
+      "id": "firmware_update_available",
+      "title": {
+        "en": "Firmware update became available",
+        "de": "Firmware-Update wurde verfügbar"
+      },
+      "hint": {
+        "en": "Triggers when the station reports a newer firmware version.",
+        "de": "Wird ausgelöst, wenn die Station eine neuere Firmware-Version meldet."
+      },
+      "tokens": [
+        {
+          "name": "latest_version",
+          "type": "string",
+          "title": { "en": "Latest version", "de": "Neueste Version" },
+          "example": "2.1.0"
+        },
+        {
+          "name": "current_version",
+          "type": "string",
+          "title": { "en": "Current version", "de": "Aktuelle Version" },
+          "example": "2.0.0"
+        }
+      ]
     }
   ],
   "actions": [
@@ -77,6 +124,17 @@
       "hint": {
         "en": "Asks the station to redraw the e-paper dashboard immediately.",
         "de": "Fordert die Station auf, das E-Paper-Dashboard sofort neu zu zeichnen."
+      }
+    },
+    {
+      "id": "clean_sen55_fan",
+      "title": {
+        "en": "Clean SEN55 Fan",
+        "de": "SEN55-Lüfter reinigen"
+      },
+      "hint": {
+        "en": "Starts the SEN55 10-second fan self-cleaning cycle. Requires firmware v2.1.0 or newer.",
+        "de": "Startet den 10-sekündigen SEN55-Lüfter-Selbstreinigungszyklus. Benötigt Firmware v2.1.0 oder neuer."
       }
     }
   ]

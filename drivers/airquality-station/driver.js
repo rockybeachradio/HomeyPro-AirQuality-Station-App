@@ -15,6 +15,10 @@ class AirQualityStationDriver extends Homey.Driver {
       await args.device.refreshDisplay();
     });
 
+    this.homey.flow.getActionCard('clean_sen55_fan').registerRunListener(async (args) => {
+      await args.device.cleanFan();
+    });
+
     this.homey.flow.getDeviceTriggerCard('pm25_threshold').registerRunListener(async (args, state) => {
       const value = Number(state.pm25);
       const threshold = Number(args.threshold);
@@ -77,9 +81,13 @@ class AirQualityStationDriver extends Homey.Driver {
         host: preferredHost,
         poll_interval: 60,
         temp_offset: 0,
+        firmware_version: (status.ota && status.ota.current_version) || status.firmware || '—',
+        latest_firmware_version: (status.ota && status.ota.latest_version) || '—',
       },
       store: {
         firmware: status.firmware || null,
+        firmware_version: (status.ota && status.ota.current_version) || status.firmware || null,
+        latest_firmware_version: (status.ota && status.ota.latest_version) || null,
         mac: status.mac || null,
       },
     };
