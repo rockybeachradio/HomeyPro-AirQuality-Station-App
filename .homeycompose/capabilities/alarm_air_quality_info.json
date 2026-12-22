@@ -1,0 +1,19 @@
+{
+  "type": "boolean",
+  "title": { "en": "Info Threshold Exceeded", "de": "Info-Schwelle überschritten" },
+  "getable": true,
+  "setable": false,
+  "insights": true,
+  "uiComponent": "sensor",
+  "icon": "/assets/capabilities/alarm_air_quality_info.svg",
+  "titleTrue": { "en": "Info", "de": "Info" },
+  "titleFalse": { "en": "OK", "de": "OK" },
+  "insightsTitleTrue": {
+    "en": "Info threshold exceeded",
+    "de": "Info-Schwelle überschritten"
+  },
+  "insightsTitleFalse": {
+    "en": "Info threshold cleared",
+    "de": "Info-Schwelle wieder eingehalten"
+  }
+}

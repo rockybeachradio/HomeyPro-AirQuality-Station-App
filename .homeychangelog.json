@@ -1,4 +1,8 @@
 {
+  "1.2.0": {
+    "en": "Adds dew point, absolute humidity, Info thresholds, and overall OK/Info/Warning status for firmware v2.2.x and v2.3.0, with fallbacks for older stations.",
+    "de": "Ergänzt Taupunkt, absolute Luftfeuchtigkeit, Info-Schwellen und den Gesamtstatus OK/Info/Warnung für Firmware v2.2.x und v2.3.0, mit Fallbacks für ältere Stationen."
+  },
   "1.1.0": {
     "en": "Adds air-quality threshold alerts, firmware update status, and SEN55 fan cleaning for firmware v2.1.0 while remaining compatible with v2.0.0.",
     "de": "Ergänzt Luftqualitäts-Schwellwertalarme, Firmware-Update-Status und SEN55-Lüfterreinigung für Firmware v2.1.0 bei voller Kompatibilität mit v2.0.0."

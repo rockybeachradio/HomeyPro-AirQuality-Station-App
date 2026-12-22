@@ -25,6 +25,11 @@ class AirQualityStationDriver extends Homey.Driver {
       return Number.isFinite(value) && Number.isFinite(threshold) && value >= threshold;
     });
 
+    this.homey.flow.getConditionCard('overall_air_quality_status_is').registerRunListener(async (args) => {
+      const current = args.device.getOverallAirQualityStatus();
+      return current === args.status;
+    });
+
     this.log('AirQuality Station driver ready');
   }
 

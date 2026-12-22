@@ -8,6 +8,8 @@ const {
   looksLikeStation,
   classifyAirQuality,
   normalizeHost,
+  computeDewPoint,
+  computeAbsHumidity,
 } = require('../lib/normalize');
 
 describe('normalizeStatus', () => {
@@ -45,6 +47,11 @@ describe('normalizeStatus', () => {
     assert.equal(status.alerts.pm25, false);
     assert.equal(status.thresholds, null);
     assert.equal(status.ota, null);
+    assert.equal(status.info_alerts.any, false);
+    assert.equal(status.info_alerts.present, false);
+    assert.equal(status.overall_status, 'ok');
+    assert.equal(status.dew_point, computeDewPoint(21.4, 44.5));
+    assert.equal(status.abs_humidity, computeAbsHumidity(21.4, 44.5));
   });
 
   it('parses firmware v2.1.0 alerts, thresholds and ota fields', () => {
@@ -121,6 +128,10 @@ describe('normalizeStatus', () => {
     assert.equal(status.alerts.any, false);
     assert.equal(status.ota, null);
     assert.equal(status.thresholds, null);
+    assert.equal(status.info_alerts.any, false);
+    assert.equal(status.overall_status, 'ok');
+    assert.equal(status.dew_point, null);
+    assert.equal(status.abs_humidity, null);
   });
 
   it('derives alerts.any from individual flags when the aggregate is omitted', () => {
@@ -165,6 +176,131 @@ describe('normalizeStatus', () => {
     assert.equal(status.temperature, null);
     assert.equal(status.pm25, 4);
   });
+
+  it('derives info alerts and overall status from firmware v2.2 Info thresholds', () => {
+    const status = normalizeStatus({
+      device: 'airquality-station',
+      firmware: '2.2.1',
+      valid: true,
+      temperature: 21.4,
+      humidity: 44.5,
+      voc: 180,
+      nox: 1,
+      pm1: 3.1,
+      pm25: 6.2,
+      pm4: 7.0,
+      pm10: 8.4,
+      alerts: {
+        any: false,
+        temp: false,
+        humidity: false,
+        voc: false,
+        nox: false,
+        pm1: false,
+        pm25: false,
+        pm4: false,
+        pm10: false,
+      },
+      thresholds: {
+        temp_min: 16.0,
+        temp_max: 26.0,
+        humidity_min: 30.0,
+        humidity_max: 65.0,
+        voc_max: 250.0,
+        nox_max: 50.0,
+        pm1_max: 25.0,
+        pm25_max: 35.0,
+        pm4_max: 50.0,
+        pm10_max: 75.0,
+        temp_info_min: 18.0,
+        temp_info_max: 24.0,
+        humidity_info_min: 35.0,
+        humidity_info_max: 60.0,
+        voc_info_max: 150.0,
+        nox_info_max: 20.0,
+        pm1_info_max: 10.0,
+        pm25_info_max: 15.0,
+        pm4_info_max: 25.0,
+        pm10_info_max: 45.0,
+        hysteresis_pct: 2.0,
+      },
+    });
+
+    assert.equal(status.thresholds.voc_info_max, 150);
+    assert.equal(status.info_alerts.present, true);
+    assert.equal(status.info_alerts.voc, true);
+    assert.equal(status.info_alerts.pm25, false);
+    assert.equal(status.info_alerts.any, true);
+    assert.equal(status.alerts.any, false);
+    assert.equal(status.overall_status, 'info');
+    assert.equal(status.dew_point, computeDewPoint(21.4, 44.5));
+  });
+
+  it('parses firmware v2.3.0 dew point, absolute humidity, info alerts and overall status', () => {
+    const status = normalizeStatus({
+      device: 'airquality-station',
+      firmware: '2.3.0',
+      valid: true,
+      temperature: 21.4,
+      humidity: 44.5,
+      dew_point: 8.8,
+      abs_humidity: 8.41,
+      voc: 98,
+      nox: 1,
+      pm1: 3.1,
+      pm25: 18.4,
+      pm4: 7.0,
+      pm10: 8.4,
+      overall_status: 'warn',
+      alerts: {
+        any: true,
+        temp: false,
+        humidity: false,
+        voc: false,
+        nox: false,
+        pm1: false,
+        pm25: true,
+        pm4: false,
+        pm10: false,
+      },
+      info_alerts: {
+        any: true,
+        temp: false,
+        humidity: false,
+        voc: false,
+        nox: false,
+        pm1: false,
+        pm25: true,
+        pm4: false,
+        pm10: false,
+      },
+      thresholds: {
+        pm25_max: 15.0,
+        pm25_info_max: 15.0,
+      },
+    });
+
+    assert.equal(status.dew_point, 8.8);
+    assert.equal(status.abs_humidity, 8.41);
+    assert.equal(status.info_alerts.present, true);
+    assert.equal(status.info_alerts.pm25, true);
+    assert.equal(status.overall_status, 'warn');
+  });
+
+  it('prefers Warn over Info when deriving overall status', () => {
+    const status = normalizeStatus({
+      firmware: '2.2.0',
+      temperature: 21.0,
+      humidity: 45.0,
+      voc: 180,
+      pm25: 40,
+      alerts: { any: true, pm25: true },
+      thresholds: { voc_info_max: 150, pm25_info_max: 15, pm25_max: 35 },
+    });
+    assert.equal(status.info_alerts.voc, true);
+    assert.equal(status.info_alerts.pm25, true);
+    assert.equal(status.overall_status, 'warn');
+  });
 });
 
 describe('normalizeHistory', () => {
@@ -188,5 +324,12 @@ describe('helpers', () => {
     assert.equal(normalizeHost('http://airquality-station.local/'), 'airquality-station.local');
     assert.equal(classifyAirQuality({ pm25: 6, voc: 90, nox: 1 }), 'good');
     assert.equal(classifyAirQuality({ pm25: 40, voc: 90, nox: 1 }), 'poor');
+  });
+
+  it('computes dew point and absolute humidity from temperature and humidity', () => {
+    assert.equal(computeDewPoint(20, 50), 9.3);
+    assert.equal(computeAbsHumidity(20, 50), 8.64);
+    assert.equal(computeDewPoint(null, 50), null);
+    assert.equal(computeAbsHumidity(20, null), null);
   });
 });

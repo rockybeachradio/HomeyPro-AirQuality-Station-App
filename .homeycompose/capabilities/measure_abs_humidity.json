@@ -1,0 +1,12 @@
+{
+  "type": "number",
+  "title": { "en": "Absolute Humidity", "de": "Absolute Luftfeuchtigkeit" },
+  "units": { "en": "g/m³", "de": "g/m³" },
+  "decimals": 2,
+  "min": 0,
+  "getable": true,
+  "setable": false,
+  "insights": true,
+  "uiComponent": "sensor",
+  "icon": "/assets/capabilities/measure_abs_humidity.svg"
+}

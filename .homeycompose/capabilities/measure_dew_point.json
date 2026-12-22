@@ -1,0 +1,11 @@
+{
+  "type": "number",
+  "title": { "en": "Dew Point", "de": "Taupunkt" },
+  "units": { "en": "°C", "de": "°C" },
+  "decimals": 1,
+  "getable": true,
+  "setable": false,
+  "insights": true,
+  "uiComponent": "sensor",
+  "icon": "/assets/capabilities/measure_dew_point.svg"
+}
